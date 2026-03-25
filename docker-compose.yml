@@ -1,0 +1,13 @@
+services:
+  quickpoll:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - APP_VERSION=1.0.0
+      restart: unless-stopped
+      healthcheck:
+        test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+        interval: 30s
+        timeout: 5s
+        retries: 3

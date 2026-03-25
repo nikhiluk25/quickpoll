@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>QuickPoll</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 60px auto; padding: 0 20px; }
+    h1 { color: #333; }
+    .option { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+    button { padding: 10px 20px; background: #4F46E5; color: white; border: none;
+             border-radius: 6px; cursor: pointer; font-size: 15px; }
+    button:hover { background: #3730A3; }
+    .bar { height: 20px; background: #818CF8; border-radius: 4px; transition: width 0.4s; }
+    .count { font-weight: bold; color: #333; min-width: 30px; }
+    #status { margin-top: 20px; color: #16A34A; font-weight: bold; }
+    .meta { font-size: 12px; color: #888; margin-top: 30px; }
+  </style>
+</head>
+<body>
+  <h1>🗳️ QuickPoll</h1>
+  <p>What is your favourite programming language?</p>
+  <div id="results"></div>
+  <div id="status"></div>
+  <div class="meta" id="meta"></div>
+
+  <script>
+    const options = ["Python", "JavaScript", "Go", "Rust"];
+    async function loadResults() {
+      const res = await fetch('/results');
+      const votes = await res.json();
+      const total = Object.values(votes).reduce((a,b) => a+b, 0) || 1;
+      document.getElementById('results').innerHTML = options.map(opt => `
+        <div class="option">
+          <button onclick="castVote('${opt}')">${opt}</button>
+          <div class="bar" style="width:${Math.round(votes[opt]/total*200)}px"></div>
+          <span class="count">${votes[opt]}</span>
+        </div>`).join('');
+      document.getElementById('meta').textContent =
+        `Total votes: ${total-1} | Auto-refreshing every 3s`;
+    }
+    async function castVote(option) {
+      const res = await fetch('/vote', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({option})
+      });
+      const data = await res.json();
+      document.getElementById('status').textContent = `✓ Voted for ${option}!`;
+      loadResults();
+    }
+    loadResults();
+    setInterval(loadResults, 3000);
+  </script>
+</body>
+</html>
